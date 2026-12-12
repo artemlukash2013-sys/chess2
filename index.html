@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chess 2</title>
-<meta name="claude:search" content="Title screen for a game called Chess 2, styled like Minecraft. A blocky 3D logo slowly rotates back and forth above a yellow splash line, with a large Play button and a smaller Settings button on a dirt-block background. Play starts a chess variant with custom pieces on a 16 by 15 board against a computer opponent, a second player on the same screen, or a friend online using a game code; Settings lets you tweak the game and switch between classic and pixel piece sets.">
+<meta name="claude:search" content="Chess 2 is a chess variant on a 16 by 15 board with a river, many custom pieces, spells and arrow rain, styled like Minecraft. Play a computer opponent with three difficulty levels, a second player on the same screen, or a friend online with a game code, or solve a daily puzzle.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -84,9 +84,14 @@ main{
 #game{--b:min(94vw,calc(100dvh - 300px),900px);min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:calc(1rem + env(safe-area-inset-top,0px)) 1rem calc(1rem + env(safe-area-inset-bottom,0px))}
 .bar{width:var(--b);display:flex;align-items:center;justify-content:space-between}
 .back{font-size:.7rem;padding:.7rem .9rem}
-.board{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));grid-template-rows:repeat(15,minmax(0,1fr));width:var(--b);aspect-ratio:16/15;border:4px solid #000;box-shadow:0 0 0 4px var(--stone),0 12px 24px rgba(0,0,0,.5)}
-.sq{background:#d8b878}
-.sq.d{background:#8a5a34}
+.board{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));grid-template-rows:repeat(15,minmax(0,1fr));width:var(--b);aspect-ratio:16/15;
+  /* wooden rim: the board's own background shows through the transparent border, the squares cover the middle */
+  border:clamp(8px,1.8vw,16px) solid transparent;background-origin:border-box;background-clip:border-box;
+  background-image:linear-gradient(135deg,rgba(255,255,255,.3),rgba(255,255,255,0) 28%,rgba(0,0,0,0) 70%,rgba(0,0,0,.4)),repeating-linear-gradient(2deg,rgba(40,15,0,.24) 0 1px,transparent 1px 5px),linear-gradient(90deg,#7a4a22,#9a6232 18%,#7d4c24 40%,#a46a36 62%,#744420 85%,#8d5a2c);
+  box-shadow:0 0 0 3px #000,0 12px 24px rgba(0,0,0,.5)}
+.big .board{border-width:clamp(6px,.8vw,12px)}
+.sq{background-color:var(--sqL,#d8b878);background-image:var(--sqLi,none)}
+.sq.d{background-color:var(--sqD,#8a5a34);background-image:var(--sqDi,none)}
 .player{width:var(--b);display:flex;align-items:center;gap:.9rem;background:#000a;border:3px solid #000;box-shadow:inset 3px 3px 0 #555,inset -3px -3px 0 #222;padding:.7rem .9rem}
 .avatar{flex:none;width:48px;height:48px;border:3px solid #000;image-rendering:pixelated}
 .nick{font:inherit;font-size:.85rem;color:var(--text);background:transparent;border:0;border-bottom:3px dashed #888;padding:.3rem 0;width:100%;min-width:0;outline:none}
@@ -118,8 +123,8 @@ button.sq{min-width:0;min-height:0;overflow:hidden;border:0;padding:0;margin:0;c
 .sq.mv::after{content:"";position:absolute;left:50%;top:50%;width:30%;height:30%;transform:translate(-50%,-50%);background:rgba(30,110,30,.8)}
 .sq.cap{box-shadow:inset 0 0 0 3px #c33}
 .sq:focus-visible{outline:3px solid #fff;outline-offset:-3px}
-.coord{position:absolute;font:700 clamp(.5rem,2vw,.7rem)/1 system-ui,sans-serif;color:#8a5a34;text-shadow:none;pointer-events:none}
-.sq.d .coord{color:#d8b878}
+.coord{position:absolute;font:700 clamp(.5rem,2vw,.7rem)/1 system-ui,sans-serif;color:var(--sqD,#8a5a34);text-shadow:none;pointer-events:none}
+.sq.d .coord{color:var(--sqL,#d8b878)}
 .coord.rk{left:3px;top:3px}
 .coord.fl{right:3px;bottom:3px}
 button.sq.chk.chk.chk{background:#e04b4b}
@@ -240,6 +245,8 @@ button.sq.bridge.bridge{background-color:#b07a43;background-image:repeating-line
   <p class="splash">It’s about time!</p>
   <nav class="menu">
     <button class="btn play" id="playBtn">Play</button>
+    <button class="btn settings" id="dailyBtn">Daily puzzle</button>
+    <button class="btn settings" id="levelsBtn">Puzzle levels</button>
     <button class="btn settings" id="onBtn">Play online</button>
     <button class="btn settings" id="contBtn" hidden>Continue game</button>
     <button class="btn settings" id="guideBtn">Guide</button>
@@ -263,7 +270,7 @@ button.sq.bridge.bridge{background-color:#b07a43;background-image:repeating-line
     <div class="spell"><div class="sh"><b>Blink</b><span>10 pts</span></div><p>Swap two of your pieces.</p><button class="buy" data-spell="blink">Cast</button></div>
     <div class="spell"><div class="sh"><b>Freeze</b><span>40 pts</span></div><p>Drop a 3x3 ice zone anywhere, even on the river. Nothing in it can move for 3 turns.</p><button class="buy" data-spell="freeze">Cast</button></div>
   </aside>
-  <div class="bar"><div class="btns"><button class="btn back" id="menuBtn">Menu</button><button class="btn back" id="restartBtn">Restart</button><button class="btn back" id="undoBtn">Undo</button><button class="btn back" id="hintBtn">Hint</button><button class="btn back" id="modeBtn">vs Mittens</button><button class="btn back" id="histBtn">History</button><button class="btn back" id="setBtn2">Settings</button><button class="btn back" id="shopBtn">Shop</button><button class="btn back" id="sideBtn">Guide</button></div><span id="turn" role="status">White to move</span></div>
+  <div class="bar"><div class="btns"><button class="btn back" id="menuBtn">Menu</button><button class="btn back" id="restartBtn">Restart</button><button class="btn back" id="undoBtn">Undo</button><button class="btn back" id="hintBtn">Hint</button><button class="btn back" id="resignBtn" hidden>Resign</button><button class="btn back" id="drawBtn" hidden>Draw</button><button class="btn back" id="chatBtn" hidden>Chat</button><button class="btn back" id="modeBtn">vs Mittens</button><button class="btn back" id="histBtn">History</button><button class="btn back" id="setBtn2">Settings</button><button class="btn back" id="shopBtn">Shop</button><button class="btn back" id="sideBtn">Guide</button></div><span id="turn" role="status">White to move</span></div>
   <div class="player bot" id="botBar"><span class="botIcon" id="botIcon"></span><div class="bubble"><b>Mittens</b><span id="say">Meow. Ready when you are.</span></div></div>
   <div class="eval" id="ev" role="img" aria-label="Material evaluation"><div class="ew" id="evW"></div><span class="el" id="evL"></span><span class="er" id="evR"></span></div>
   <div class="board" id="board" role="grid" aria-label="16 by 15 chessboard"></div>
@@ -281,7 +288,7 @@ button.sq.bridge.bridge{background-color:#b07a43;background-image:repeating-line
 <div class="srow"><label for="sHelp">Move helper (hover)</label><input type="checkbox" id="sHelp"></div>
 <div class="srow"><label for="sBig">Big board (hides extras)</label><input type="checkbox" id="sBig"></div>
 <div class="srow"><label for="sArmy">Army size (restarts)</label><select id="sArmy"><option value="full">Full</option><option value="quick">Quick</option><option value="mini">Mini</option></select></div>
-<div class="srow"><label for="sSpeed">Mittens speed</label><select id="sSpeed"><option value="0">Instant</option><option value="300">Fast</option><option value="900">Normal</option><option value="2500">Slow</option></select></div>
+<div class="srow"><label for="sSpeed">Bot speed</label><select id="sSpeed"><option value="0">Instant</option><option value="300">Fast</option><option value="900">Normal</option><option value="2500">Slow</option></select></div>
 <div class="srow"><label for="sLevel">Mittens strength</label><select id="sLevel"><option value="1">Beginner</option><option value="2">Easy</option><option value="3">Medium</option><option value="4">Hard</option></select></div>
 <div class="srow"><label for="sRain">Arrow rain every</label><select id="sRain"><option value="2">2 turns</option><option value="3">3 turns</option><option value="4">4 turns</option><option value="6">6 turns</option></select></div>
 <div class="srow"><label for="sBridge">Bridges drop at</label><select id="sBridge"><option value="6">Move 4</option><option value="12">Move 7</option><option value="18">Move 10</option><option value="9999">Never</option></select></div>
@@ -293,10 +300,16 @@ button.sq.bridge.bridge{background-color:#b07a43;background-image:repeating-line
 <div class="promo" id="endModal" hidden><div class="box sbox" role="dialog" aria-label="Game over"><h2 id="endTitle"></h2><p class="endtxt" id="endText"></p><button class="btn back" id="endAgain">Play again</button><button class="btn back" id="endView">View board</button><button class="btn back" id="endMenu">Menu</button></div></div>
 <div class="promo" id="persModal" hidden><div class="box sbox" role="dialog" aria-label="Personalization"><h2>Personalization</h2>
 <div class="srow"><label for="sSkin">Piece set</label><select id="sSkin"><option value="classic">Classic</option><option value="pixel">Pixel</option><option value="royal">Royal</option></select></div>
+<div class="srow"><label for="sBoard">Board colors</label><select id="sBoard"><option value="wood">Classic</option><option value="grain">Wooden texture</option><option value="green">Green &amp; white</option><option value="red">Red &amp; black</option></select></div>
+<div class="srow"><label for="sBg">Background</label><select id="sBg"><option value="match">Match board</option><option value="dirt">Dirt</option><option value="ice">Ice cream</option><option value="planks">Wood planks</option><option value="green">Green meadow</option><option value="red">Red &amp; black</option></select></div>
 <div class="srow"><label for="sSwap">Enemy colors (swap sides' colors)</label><input type="checkbox" id="sSwap"></div>
 <div class="opts pprev" id="persPrev"></div>
 <button class="btn back" id="persClose">Close</button></div></div>
 <div class="promo" id="promo" hidden><div class="box" role="dialog" aria-label="Promote your pawn"><h2>Promote your pawn</h2><div class="opts" id="promoOpts"></div></div></div>
+<script>
+/* show script errors on screen so they can be reported */
+addEventListener('error',e=>{const el=document.getElementById('toast');if(el&&e.message){el.textContent='Game error: '+e.message+' (line '+e.lineno+')';el.classList.add('on');}});
+</script>
 <script>
 const toast=document.getElementById('toast');let t;
 document.querySelectorAll('.btn[data-msg]').forEach(b=>b.addEventListener('click',()=>{
@@ -432,7 +445,7 @@ function royalSvg(col,type){
   const body=`d="${d}" stroke-linejoin="round"`,plume=type==='h'?`<path d="${RIDER}" fill="url(#${w?'ryW':'ryB'})" stroke="url(#ryG)" stroke-width=".3"/>`:'';
   return `<svg viewBox="-.4 -.4 8.8 8.8" aria-hidden="true"><ellipse cx="4" cy="7.5" rx="3.6" ry=".45" fill="#000" opacity=".35"/><g transform="${tf}"><path ${body} fill="none" stroke="${w?'#4a3208':'#000'}" stroke-width=".75"/><path ${body} fill="url(#${w?'ryW':'ryB'})" stroke="url(#ryG)" stroke-width=".36"/></g>${plume}<path d="M1.1 6.55H6.9L7.3 7.5H.7Z" fill="url(#ryG)" stroke="#4a3208" stroke-width=".14"/><path d="M1.3 6.9H6.7" stroke="#fff6c4" stroke-width=".12"/><g transform="${tf}"><circle cx="${x}" cy="${y}" r=".68" fill="url(#ryG)" stroke="#4a3208" stroke-width=".12"/><circle cx="${x}" cy="${y}" r=".45" fill="${c}"/><circle cx="${x-.15}" cy="${y-.16}" r=".14" fill="#fff" opacity=".9"/></g></svg>`;
 }
-const pieceSvg=(col,type)=>(SWAP&&(col=col==='w'?'b':'w'),SKIN==='royal')?royalSvg(col,type):SKIN==='pixel'?pixelSvg(col,type):`<svg viewBox="0 0 8 8" aria-hidden="true"><path transform="${TF[type]||''}" d="${PATHS[type]||PAWN}" fill="${pieceFill(col,type)}" stroke="${col==='w'?'#222':'#ddd'}" stroke-width=".3" stroke-linejoin="round"/>${EXTRA[type]?EXTRA[type](col):''}</svg>`;
+const pieceSvg=(col,type)=>(SWAP&&(col=col==='w'?'b':'w'),SKIN==='royal')?royalSvg(col,type):SKIN==='cat'?catSvg(col,type):SKIN==='neon'?neonSvg(col,type):SKIN==='pixel'?pixelSvg(col,type):`<svg viewBox="0 0 8 8" aria-hidden="true"><path transform="${TF[type]||''}" d="${PATHS[type]||PAWN}" fill="${pieceFill(col,type)}" stroke="${col==='w'?'#222':'#ddd'}" stroke-width=".3" stroke-linejoin="round"/>${EXTRA[type]?EXTRA[type](col):''}</svg>`;
 const inb=(r,c)=>r>=0&&r<R&&c>=0&&c<N;
 function legalRaw(r,c){
   let p=grid[r][c];
@@ -1050,7 +1063,7 @@ function applyCfg(){
   AI_DELAY=CFG.speed;AI_BUDGET=SPEEDS[CFG.speed]||500;ANIM_K=CFG.animSpd;MAXD=CFG.level;RAIN_EVERY=CFG.rain;BRIDGE_AT=CFG.bridge;reduceMo=!CFG.anim;
   document.documentElement.classList.toggle('noanim',!CFG.anim);
   el$('ev').hidden=!CFG.evalBar;
-  SKIN=['pixel','royal'].includes(CFG.skin)?CFG.skin:'classic';SWAP=!!CFG.swap;
+  SKIN=['pixel','royal','cat','neon'].includes(CFG.skin)?CFG.skin:'classic';SWAP=!!CFG.swap;
   SFX=CFG.sfx!==false;MUS=!!CFG.mus;HELPER=CFG.helper!==false;THREAT=CFG.threat!==false;
   ARMY=CFG.army==='quick'||CFG.army==='mini'?CFG.army:'full';
   document.documentElement.classList.toggle('big',!!CFG.big);
@@ -1089,7 +1102,7 @@ el$('sSkin').addEventListener('change',e=>{CFG.skin=e.target.value;changed();ref
 el$('setPers').addEventListener('click',()=>{el$('setModal').hidden=true;refreshSkinUI();el$('persModal').hidden=false;});
 el$('persClose').addEventListener('click',()=>{el$('persModal').hidden=true;});
 el$('persModal').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.hidden=true;});
-SKIN=['pixel','royal'].includes(CFG.skin)?CFG.skin:'classic';SWAP=!!CFG.swap;refreshSkinUI();
+SKIN=['pixel','royal','cat','neon'].includes(CFG.skin)?CFG.skin:'classic';SWAP=!!CFG.swap;refreshSkinUI();
 const shopEl=el$('shop'),MAGE_LINES={hi:['Welcome, traveller! Care for a spell?','Spells for sale. No refunds on explosions.','Psst... best prices on this side of the river.','Hmm? Browse, browse!','Do not touch the staff.'],sold:['Ah, that one is still being brewed.','Out of stock. Try again later!','My cauldron is empty. Come back soon.']};
 let mageLast='';
 function mageSay(a){
@@ -1429,6 +1442,21 @@ board.addEventListener('pointerover',e=>{
 board.addEventListener('pointerleave',clearHov);
 board.addEventListener('click',clearHov,true);
 </script>
+<style>
+#chatBox{position:fixed;left:.6rem;bottom:calc(.6rem + env(safe-area-inset-bottom,0px));width:min(92vw,340px);height:min(55dvh,340px);z-index:15;display:flex;flex-direction:column;gap:.4rem;background:#000e;border:3px solid #000;box-shadow:inset 3px 3px 0 #555,inset -3px -3px 0 #222;padding:.6rem;font:.85rem system-ui,sans-serif;color:#fff}
+#chatBox .ch{display:flex;justify-content:space-between;align-items:center}
+#chatBox .ch button{font:inherit;color:#fff;background:none;border:0;cursor:pointer;padding:.2rem .4rem}
+#chatLog{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:.35rem}
+#chatLog .cm{max-width:85%;align-self:flex-start;background:#333;padding:.3rem .5rem;overflow-wrap:anywhere}
+#chatLog .cm.me{align-self:flex-end;background:#2f4f2f}
+#chatLog .cm b{display:block;font-size:.7rem;color:#ffff55;margin-bottom:.1rem}
+#chatBox .crow{display:flex;gap:.4rem}
+#chatBox .crow input{flex:1;min-width:0;font:inherit;padding:.4rem;background:#d8b878;border:3px solid #000;color:#000}
+#chatBox .crow .btn{width:auto;margin:0;padding:.4rem .7rem;font:.8rem system-ui,sans-serif;text-shadow:none}
+</style>
+<div class="promo" id="resModal" hidden><div class="box sbox" role="dialog" aria-label="Resign"><h2>Resign?</h2><p class="endtxt">You will lose this game.</p><button class="btn back" id="resYes">Resign</button><button class="btn back" id="resNo">Keep playing</button></div></div>
+<div class="promo" id="drwModal" hidden><div class="box sbox" role="dialog" aria-label="Draw offer"><h2>Draw offer</h2><p class="endtxt" id="drwText"></p><button class="btn back" id="drwYes">Accept draw</button><button class="btn back" id="drwNo">Decline</button></div></div>
+<div id="chatBox" hidden><div class="ch"><b>Chat</b><button type="button" id="chatX" aria-label="Close chat">&#10005;</button></div><div id="chatLog" aria-live="polite"></div><div class="crow"><input id="chatIn" maxlength="200" placeholder="Type a message" autocomplete="off" aria-label="Chat message"><button type="button" class="btn back" id="chatSend">Send</button></div></div>
 <div class="promo" id="onModal" hidden><div class="box sbox" role="dialog" aria-label="Play online"><h2>Play online</h2>
 <p class="endtxt">Start a game and send your friend the code, or type theirs.</p>
 <button class="btn back" id="onNew">Start a game (White)</button>
@@ -1466,20 +1494,22 @@ const un=doUndo;doUndo=function(){if(on)note('No undo in online games');else un(
 
 function receive(d){
   window.showFoe?.(d,on.color);
-  on.full=!!d.b;label();
-  if(d.n<=on.n)return;
-  if(animating){setTimeout(()=>{if(on)receive(d);},300);return;}
-  on.n=d.n;applySnap(JSON.parse(d.state));label();sfxMove();
+  on.d=d;on.full=!!d.b;label();
+  if(d.n>on.n){
+    if(animating){setTimeout(()=>{if(on)receive(d);},300);return;}
+    on.n=d.n;applySnap(JSON.parse(d.state));label();sfxMove();
+  }
+  extras(d);
 }
 function enter(code,ref,color,d){
   on={code,ref,color,n:-1,full:!!d.b};
   vsAI=false;$('botBar').hidden=true;RAIN_EVERY=d.rain;BRIDGE_AT=d.bridge;locks(true);flip(color==='b');
   snaps.length=0;receive(d);
   on.stop=ref.onSnapshot(s=>{if(on&&on.ref===ref&&s.exists)receive(s.data());},()=>note('Connection lost. Rejoin with your code.'));
-  modal.hidden=true;title.hidden=true;game.hidden=false;
+  modal.hidden=true;title.hidden=true;game.hidden=false;ui(true);
 }
 function leave(){
-  if(!on)return;if(on.stop)on.stop();on=null;window.showFoe?.(null);flip(false);locks(false);
+  if(!on)return;if(on.stop)on.stop();on=null;ui(false);window.showFoe?.(null);flip(false);locks(false);
   RAIN_EVERY=old.rain;BRIDGE_AT=old.bridge;vsAI=true;$('botBar').hidden=false;$('modeBtn').textContent='vs Mittens';
   let kept=null;try{kept=localStorage.getItem(SAVEKEY);}catch(e){}
   $('restartBtn').click();
@@ -1519,6 +1549,85 @@ $('onClose').onclick=()=>{modal.hidden=true;};
 $('onNew').onclick=()=>go(false);
 $('onJoin').onclick=()=>go(true);
 $('menuBtn').addEventListener('click',leave);
+/* resign, draw offers and chat: all kept as extra fields on the game document */
+const oth=c=>c==='w'?'b':'w';
+const nm=c=>c===on.color?((window.prof&&window.prof().nick)||'You'):(on.d&&on.d[c+'p']&&String(on.d[c+'p'].nick||'').slice(0,16))||(c==='w'?'White':'Black');
+const over=()=>!!(winner||draw);
+function ui(v){
+  ['resignBtn','drawBtn','chatBtn'].forEach(i=>$(i).hidden=!v);
+  if(!v){['chatBox','resModal','drwModal'].forEach(i=>$(i).hidden=true);$('chatLog').textContent='';$('chatBtn').textContent='Chat';}
+}
+function put(patch){
+  if(!on)return;const g=on;
+  g.d=Object.assign({},g.d,patch);
+  (async()=>{try{await g.ref.update(patch);}catch(e){if(on===g)note('Could not send. Check your connection.');}})();
+  extras(g.d);
+}
+const parse=s=>{try{const a=JSON.parse(s);return Array.isArray(a)?a.filter(m=>m&&typeof m.t==='string'&&typeof m.ts==='number').slice(-60):[];}catch(e){return[];}};
+const lastTs=a=>a.length?a[a.length-1].ts:0;
+function chat(d){
+  const mine=parse(d['c'+on.color]),theirs=parse(d['c'+oth(on.color)]);
+  if(on.seenTs===undefined)on.seenTs=lastTs(theirs);
+  const sig=mine.length+'/'+lastTs(mine)+'/'+theirs.length+'/'+lastTs(theirs);
+  if(on.sig!==sig){
+    on.sig=sig;const log=$('chatLog');log.textContent='';
+    const all=[...mine.map(m=>({...m,me:true})),...theirs.map(m=>({...m,me:false}))].sort((a,b)=>a.ts-b.ts);
+    for(const m of all){
+      const row=document.createElement('div'),b=document.createElement('b'),t=document.createElement('span');
+      row.className='cm'+(m.me?' me':'');b.textContent=m.me?'You':nm(oth(on.color));t.textContent=m.t.slice(0,200);
+      row.append(b,t);log.append(row);
+    }
+    log.scrollTop=log.scrollHeight;
+  }
+  if(!$('chatBox').hidden)on.seenTs=lastTs(theirs);
+  const unread=theirs.filter(m=>m.ts>on.seenTs).length;
+  $('chatBtn').textContent=unread?'Chat ('+unread+')':'Chat';
+}
+function extras(d){
+  if(!on)return;
+  if(d.res&&!over()){winner=oth(d.res);on.how='res';on.who=d.res;render();}
+  else if(d.dr&&!over()){draw=true;on.how='draw';render();}
+  const offer=!!d.dof&&d.dof!==on.color&&!over();
+  $('drwModal').hidden=!offer;
+  if(offer)$('drwText').textContent=nm(d.dof)+' offers a draw.';
+  if(d.dof===on.color&&!over())on.offered=true;
+  else if(on.offered){on.offered=false;if(!over())note('Draw declined');}
+  chat(d);
+}
+const r0=render;render=function(){
+  r0();
+  if(on&&on.how){const t=$('turn');if(t)t.textContent=on.how==='draw'?'Draw agreed':nm(on.who)+' resigned. '+nm(oth(on.who))+' wins';}
+};
+const se=showEnd;showEnd=function(){
+  se();
+  if(!on||!on.how)return;
+  const tx=$('endText');if(tx.firstChild)tx.firstChild.nodeValue=on.how==='draw'?'Draw agreed.':nm(on.who)+' resigned.';
+};
+$('resignBtn').onclick=()=>{if(!on)return;if(over())return note('The game is over');if(!on.full)return note('Waiting for your friend');$('resModal').hidden=false;};
+$('resNo').onclick=()=>{$('resModal').hidden=true;};
+$('resYes').onclick=()=>{$('resModal').hidden=true;if(!on||over())return;put({res:on.color,dof:null});};
+$('drawBtn').onclick=()=>{
+  if(!on)return;if(over())return note('The game is over');if(!on.full)return note('Waiting for your friend');
+  if(on.d.dof===on.color)return note('Draw offer already sent');
+  if(on.d.dof){$('drwModal').hidden=false;return;}
+  if(Date.now()-(on.lastOffer||0)<20000)return note('Wait a bit before offering again');
+  on.lastOffer=Date.now();put({dof:on.color});note('Draw offer sent');
+};
+$('drwYes').onclick=()=>{if(!on)return;$('drwModal').hidden=true;put({dr:true,dof:null});};
+$('drwNo').onclick=()=>{if(!on)return;$('drwModal').hidden=true;put({dof:null});};
+function openChat(v){
+  $('chatBox').hidden=!v;
+  if(v&&on){on.seenTs=lastTs(parse(on.d['c'+oth(on.color)]));chat(on.d);$('chatLog').scrollTop=$('chatLog').scrollHeight;$('chatIn').focus();}
+}
+$('chatBtn').onclick=()=>openChat($('chatBox').hidden);
+$('chatX').onclick=()=>openChat(false);
+function sendChat(){
+  if(!on)return;const inp=$('chatIn'),t=inp.value.trim().slice(0,200);if(!t)return;
+  const key='c'+on.color,arr=parse(on.d[key]);arr.push({t,ts:Date.now()});
+  inp.value='';put({[key]:JSON.stringify(arr.slice(-60))});
+}
+$('chatSend').onclick=sendChat;
+$('chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendChat();}else if(e.key==='Escape')openChat(false);});
 document.addEventListener('click',e=>{
   if(!on)return;const el=e.target.closest('button');if(!el)return;
   const stop=m=>{e.stopPropagation();e.preventDefault();if(m)note(m);};
@@ -1923,6 +2032,535 @@ $('setPers').before(row,again);
 $('setBtn').addEventListener('click',()=>{$('sVs').value=vsAI?'ai':'two';});
 $('sVs').addEventListener('change',e=>{if((e.target.value==='ai')!==vsAI)mode.click();});
 again.addEventListener('click',()=>{$('restartBtn').click();$('setModal').hidden=true;note('New game ready. Press Play.');});
+})();
+</script>
+<style>
+/* board colors */
+html.bd-green{--sqL:#eeeed2;--sqD:#769656}
+html.bd-green .sq.mv::after{background:rgba(20,60,20,.6)}
+html.bd-grain{--sqL:#e8c78e;--sqD:#a0683a;
+  --sqLi:repeating-linear-gradient(2deg,rgba(110,65,20,.11) 0 1px,transparent 1px 5px),linear-gradient(90deg,rgba(150,95,35,0),rgba(150,95,35,.16) 25%,rgba(255,235,190,.2) 45%,rgba(150,95,35,.12) 70%,rgba(150,95,35,0));
+  --sqDi:repeating-linear-gradient(2deg,rgba(40,15,0,.15) 0 1px,transparent 1px 5px),linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.16) 25%,rgba(255,200,140,.12) 45%,rgba(0,0,0,.14) 70%,rgba(0,0,0,0))}
+html.bd-grain .sq{background-size:230% 100%;background-position:0 0}
+html.bd-grain .sq:nth-child(4n+2){background-position:35% 0}
+html.bd-grain .sq:nth-child(4n+3){background-position:100% 0}
+html.bd-grain .sq:nth-child(4n){background-position:65% 0}
+html.bd-red{--sqL:#b83a34;--sqD:#1f1f1f}
+html.bd-red .sq.thr{box-shadow:inset 0 0 0 3px #fff,inset 0 0 14px 3px rgba(255,255,255,.55)}
+html.bd-red .sq.mv::after{background:rgba(120,230,120,.85)}
+html.bd-red .sq.cap{box-shadow:inset 0 0 0 3px #ff9f1a}
+html.bd-red button.sq.chk.chk.chk{background:#ffcf33}
+/* ice cream background */
+#bgIce{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;display:none}
+html.bg-ice #bgIce{display:block}
+html.bg-ice body{background-color:#f3dd96;background-image:radial-gradient(circle at 50% 30%,#fff6cf,#f3dd96 75%);background-size:100% 100%}
+#bgIce i{position:absolute;display:block;aspect-ratio:11/16;background-size:contain;background-repeat:no-repeat;image-rendering:pixelated;opacity:.92;animation:icefloat var(--d,8s) ease-in-out var(--l,0s) infinite alternate}
+@keyframes icefloat{0%{transform:translate(0,0) rotate(-10deg)}50%{transform:translate(14px,-26px) rotate(5deg)}100%{transform:translate(-12px,12px) rotate(-4deg)}}
+html.noanim #bgIce i{animation:none}
+@media (prefers-reduced-motion:reduce){#bgIce i{animation:none}}
+html.bg-planks body{background-color:#7a4e2b;background-size:100% 100%,100% 100%,100% 100%,100% 100%,100% 72px;
+  background-image:linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.6)),linear-gradient(90deg,rgba(255,220,160,.12),rgba(0,0,0,.14) 50%,rgba(255,220,160,.1)),repeating-linear-gradient(1deg,rgba(60,30,5,.16) 0 1px,transparent 1px 7px),repeating-linear-gradient(0deg,rgba(0,0,0,.45) 0 3px,transparent 3px 72px),linear-gradient(#7a4e2b,#7a4e2b)}
+html.bg-green body{background-color:#3f7a3a;background-size:100% 100%,32px 32px,64px 64px;
+  background-image:linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.6)),radial-gradient(circle,rgba(255,255,255,.09) 0 2px,transparent 3px),conic-gradient(#3f7a3a 25%,#4a8a42 0 50%,#3f7a3a 0 75%,#4a8a42 0)}
+html.bg-red body{background-color:#8f1f1b;background-size:100% 100%,64px 64px;
+  background-image:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.55)),conic-gradient(#8f1f1b 25%,#1a1a1a 0 50%,#8f1f1b 0 75%,#1a1a1a 0)}
+html.bg-ice .splash{color:#d9480f;text-shadow:3px 3px 0 rgba(255,255,255,.7)}
+html.bg-ice #turn{color:#3b2a14;text-shadow:none}
+</style>
+<script>
+/* board colors and background (saved on this device) */
+(()=>{
+const KEY='chess2-look',root=document.documentElement,$=id=>document.getElementById(id);
+const look={board:'wood',bg:'dirt'};
+try{Object.assign(look,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
+if(!['wood','grain','green','red'].includes(look.board))look.board='wood';
+if(!['match','dirt','ice','planks','green','red'].includes(look.bg))look.bg='dirt';
+const MAP=['..XXXXX..','.XXXXXXX.','XXHHXXXXX','XXHXXXXXX','XXXXXXXXX','XDXDXDXDX','.wWwWwWw.','.WwWwWwW.','..wWwWw..','..WwWwW..','...wWw...','...WwW...','....w....','....W....'];
+const FLAVORS=[
+  {X:'#ff8fab',D:'#e0587c',H:'#ffc2d1'},{X:'#7fd8b4',D:'#43b389',H:'#c4f2dd'},{X:'#8a5a3b',D:'#5e3a22',H:'#b07a56'},
+  {X:'#8fa8ff',D:'#5f78d9',H:'#c3d0ff'},{X:'#ffb347',D:'#e08a1a',H:'#ffd699'}];
+function cone(f){
+  const pal={...f,w:'#e0a050',W:'#c07a30'},rows=MAP.length,cols=MAP[0].length;
+  const on=(r,c)=>r>=0&&c>=0&&r<rows&&c<cols&&MAP[r][c]!=='.';
+  let out='';
+  for(let r=-1;r<=rows;r++)for(let c=-1;c<=cols;c++){
+    if(on(r,c))out+=`<rect x="${c}" y="${r}" width="1" height="1" fill="${pal[MAP[r][c]]}"/>`;
+    else if(on(r-1,c)||on(r+1,c)||on(r,c-1)||on(r,c+1))out+=`<rect x="${c}" y="${r}" width="1" height="1" fill="#5b3d25"/>`;
+  }
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 ${cols+2} ${rows+2}" shape-rendering="crispEdges">${out}</svg>`;
+  return 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
+}
+let layer=null;
+function buildIce(){
+  if(layer)return;
+  layer=document.createElement('div');layer.id='bgIce';layer.setAttribute('aria-hidden','true');
+  const imgs=FLAVORS.map(cone);let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const COLS=6,ROWS=3;
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    const i=document.createElement('i'),w=30+Math.round(rnd()*30);
+    i.style.cssText=`left:${((c+.15+rnd()*.7)/COLS*100).toFixed(1)}%;top:${((r+.1+rnd()*.7)/ROWS*100).toFixed(1)}%;width:${w}px;background-image:${imgs[(r*COLS+c)%imgs.length]};--d:${(6+rnd()*5).toFixed(1)}s;--l:-${(rnd()*8).toFixed(1)}s`;
+    layer.appendChild(i);
+  }
+  document.body.prepend(layer);
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(look));}catch(e){}}
+function apply(){
+  for(const b of['grain','green','red'])root.classList.toggle('bd-'+b,look.board===b);
+  const bg=look.bg==='match'?({wood:'dirt',grain:'planks',green:'green',red:'red'})[look.board]:look.bg;
+  for(const k of['ice','planks','green','red'])root.classList.toggle('bg-'+k,bg===k);
+  if(bg==='ice')buildIce();
+}
+$('sBoard').value=look.board;$('sBg').value=look.bg;
+$('sBoard').addEventListener('change',e=>{look.board=e.target.value;save();apply();});
+$('sBg').addEventListener('change',e=>{look.bg=e.target.value;save();apply();});
+apply();
+})();
+</script>
+<script>
+/* arrow rain warning: targets are picked one fortress turn early and marked on the board */
+let rainWarn={w:null,b:null};
+(()=>{
+const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');
+svg.setAttribute('viewBox','0 0 '+N+' '+R);svg.setAttribute('aria-hidden','true');
+svg.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3';
+board.appendChild(svg);
+const due=col=>grid.some(row=>row.some(p=>p&&p.type==='f'&&p.color===col&&(p.cd||0)>=RAIN_EVERY-1));
+const end=endTurn;endTurn=function(m){
+  end(m);
+  if(rainTiles&&rainWarn[m]){rainTiles=rainWarn[m];rainWarn[m]=null;}
+  let fresh=false;
+  for(const c of['w','b']){
+    if(!due(c))rainWarn[c]=null;
+    else if(!rainWarn[c]){rainWarn[c]=pickRain();fresh=true;}
+  }
+  if(fresh&&!winner&&!draw)note('Arrows incoming! Watch the red targets.');
+};
+const take=takeSnap;takeSnap=function(){const s=take();s.warn={...rainWarn};return s;};
+const apply=applySnap;applySnap=function(s){rainWarn={w:null,b:null,...s.warn};apply(s);};
+function draw(){
+  let out='';
+  for(const t of[rainWarn.w,rainWarn.b])for(let[r,c]of t||[]){
+    if(+cells[0].style.order>0){r=R-1-r;c=N-1-c;}
+    out+=`<g transform="translate(${c+.5} ${r+.5})" fill="none" stroke="#e53935" stroke-width=".09"><circle r=".4" stroke-dasharray=".25 .15"/><path d="M-.5 0H-.25M.25 0H.5M0 -.5V-.25M0 .25V.5"/></g>`;
+  }
+  svg.innerHTML=out;
+}
+const before=render;render=function(){before();draw();};
+document.getElementById('restartBtn').addEventListener('click',()=>{rainWarn={w:null,b:null};draw();});
+document.querySelector('.gnote').append(' Red targets show where the next arrow rain will land.');
+})();
+</script>
+<script>
+/* Mittens avoids marked squares and shops at the mage (at most one spell per turn) */
+(()=>{
+const base=evalBoard;evalBoard=function(){
+  let s=base();
+  for(const t of[rainWarn.w,rainWarn.b])for(const[r,c]of t||[]){
+    const p=grid[r][c];if(!p||p.type==='m')continue;
+    const v=VAL[p.type]*(p.hurt?.6:.25);s+=p.color==='b'?-v:v;
+  }
+  return s;
+};
+const each=fn=>{for(let r=0;r<R;r++)for(let c=0;c<N;c++)fn(r,c,grid[r][c]);};
+function threats(){
+  const out=[];
+  each((r,c,p)=>{if(!p||p.color!=='w')return;
+    for(const m of legal(r,c)){if(!m[2])continue;
+      for(const[a,b]of m[5]||[[m[0],m[1]]]){const q=grid[a][b];if(q&&q.color==='b')out.push({from:[r,c],to:[a,b],v:VAL[q.type]});}}});
+  return out.sort((x,y)=>y.v-x.v);
+}
+function cast(k,msg){
+  pts.b-=SPELL_COST[k];sel=null;moves=[];
+  window.botSpell(k,msg);render();
+  return true;
+}
+function freeze(th){
+  if(pts.b<SPELL_COST.freeze||!th||th.v<600||isFrozen(...th.from))return false;
+  let best=null,top=0;
+  for(let r=th.from[0]-1;r<=th.from[0]+1;r++)for(let c=th.from[1]-1;c<=th.from[1]+1;c++){
+    if(!inb(r,c))continue;
+    let s=0;
+    for(let a=r-1;a<=r+1;a++)for(let b=c-1;b<=c+1;b++){const p=inb(a,b)&&grid[a][b];if(p)s+=(p.color==='w'?1:-.5)*VAL[p.type];}
+    if(best===null||s>top){top=s;best=[r,c];}
+  }
+  for(let a=best[0]-1;a<=best[0]+1;a++)for(let b=best[1]-1;b<=best[1]+1;b++)if(inb(a,b))frozenUntil[a*N+b]=turnsDone+3;
+  return cast('freeze','Freeze! Stay right there.');
+}
+function necro(){
+  if(pts.b<SPELL_COST.necro)return false;
+  const type=dead.b.filter(t=>t!=='k'&&VAL[t]>=450).sort((a,b)=>VAL[b]-VAL[a])[0];
+  if(!type)return false;
+  for(let r=0;r<7;r++)for(const c of[7,8,6,9,5,10,4,11,3,12,2,13,1,14,0,15]){
+    if(grid[r][c]||isFrozen(r,c))continue;
+    grid[r][c]={color:'b',type,moved:true};
+    if(attacked(r,c,'w')){grid[r][c]=null;continue;}
+    dead.b.splice(dead.b.indexOf(type),1);
+    return cast('necro','Necromancy! Rise, my '+NAMEOF[type]+'.');
+  }
+  return false;
+}
+function blink(th){
+  if(pts.b<SPELL_COST.blink||!th||th.v<450)return false;
+  const[r,c]=th.to,p=grid[r][c];if(isFrozen(r,c))return false;
+  const bad=(x,from,to)=>HEAVY.has(x.type)&&crossed('b',to)&&!crossed('b',from);
+  const spots=[];
+  each((a,b,q)=>{if(q&&q.color==='b'&&VAL[q.type]<th.v/2&&!isFrozen(a,b)&&!bad(p,r,a)&&!bad(q,a,r))spots.push([a,b,q]);});
+  for(const[a,b,q]of spots.sort((x,y)=>VAL[x[2].type]-VAL[y[2].type])){
+    grid[a][b]=p;grid[r][c]=q;
+    if(!attacked(a,b,'w'))return cast('blink','Blink! Too slow, human.');
+    grid[a][b]=q;grid[r][c]=p;
+  }
+  return false;
+}
+const ai=aiMove;aiMove=function(g){
+  if(g===gen&&vsAI&&turn==='b'&&mLeft===2&&!winner&&!draw){
+    const th=threats()[0];
+    freeze(th)||blink(th)||necro();
+  }
+  ai(g);
+};
+})();
+</script>
+<script>
+/* three bots and a rotating daily puzzle */
+(()=>{
+const $=id=>document.getElementById(id);
+const store={get:k=>{try{return localStorage.getItem(k);}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}}};
+const mittens={...PHR};
+const BOTS={
+martin:{name:'Martin',tag:'Easy. A friendly tutor',icon:px([[0,0,8,8,'#a8d5ba'],[1,0,6,2,'#c62828'],[1,2,6,3,'#f1c8a0'],[2,3,1,1,'#222'],[5,3,1,1,'#222'],[1,4,6,3,'#8d5a2c'],[2,7,4,1,'#8d5a2c'],[3,5,2,1,'#5d3a1a']]),
+ lines:{start:['Oh hey there, bud! Grab a seat. Tap any piece and I’ll tell ya how it moves.','Welcome in, eh! No rush, we’ve got all the time in the world.'],
+ think:['Hmm, give me a sec here, eh.','Let’s see now…'],move:['Your turn, bud. Remember, ya move two different pieces.','Take your time, eh. Green glow means you can grab it.','Keep your king or prince safe and you’re doing just fine.','Red glow? That piece of yours is in a bit of a pickle.'],
+ take:['Sorry about that one, bud!','Oh geez, sorry, I’ll take that.'],lost:['Beauty move!','Oh, ya got me good there.'],check:['Heads up, bud, that’s check.'],win:['Good game, eh! You’re getting the hang of it.'],lose:['Well done! I’m real proud of ya.'],draw:['A tie! Fair’s fair, eh.']}},
+mittens:{name:'Mittens',tag:'Medium. Strength is set in Settings',icon:px(ICONS.cat),lines:mittens},
+magnus:{name:'Magnus Carlsen',tag:'Hardest. Looks much further ahead',icon:px([[0,0,8,8,'#263238'],[1,2,1,2,'#ffd54f'],[3,1,2,3,'#ffd54f'],[6,2,1,2,'#ffd54f'],[1,4,6,2,'#ffd54f'],[1,6,6,1,'#c98a00']]),
+ lines:Object.fromEntries(Object.keys(mittens).map(k=>[k,[k==='think'?'Calculating…':k==='start'?'Ready to play.':k==='check'?'Check.':k==='draw'?'Game drawn.':k==='win'||k==='lose'?'Game over.':'Your turn.']]))}};
+let bot=BOTS[store.get('chess2-bot')]?store.get('chess2-bot'):'mittens',puzzle=null,kept=null,wasAI=true;
+const nm=()=>BOTS[bot].name;
+function setBot(id){
+  bot=id;store.set('chess2-bot',id);Object.assign(PHR,BOTS[id].lines);
+  botBar.querySelector('b').textContent=nm();
+  $('botIcon').innerHTML='<svg class="avatar" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">'+BOTS[id].icon+'</svg>';
+  $('sVs').options[0].textContent=nm();
+}
+window.botSpell=(k,msg)=>{
+  const line=bot==='martin'?'':bot==='magnus'?nm()+' cast '+k+'.':msg;
+  sayEl.textContent=line;hold=performance.now()+2200;note(nm()+' cast '+k);
+};
+
+/* stronger search for the top bot: finish capture chains before judging a position */
+function calm(col,a,b,d){
+  let best=(col==='b'?1:-1)*evalBoard();
+  if(best>=b||!d)return best;
+  a=Math.max(a,best);
+  for(const[r,c,m]of genMoves(col,false,null)){
+    if(!m[2])continue;
+    if(performance.now()>deadline)throw 0;
+    const undo=doMove(r,c,m);let v;
+    try{v=royals(enemy(col)).length?-calm(enemy(col),-b,-a,d-1):99000;}finally{undo();}
+    if(v>best)best=v;if(v>a)a=v;if(a>=b)break;
+  }
+  return best;
+}
+let deep=false;
+const nega=negamax;negamax=function(col,depth,alpha,beta,ply,left,ex){
+  if(deep&&depth===0&&royals(col).length&&royals(enemy(col)).length)return calm(col,alpha,beta,3);
+  return nega(col,depth,alpha,beta,ply,left,ex);
+};
+const ai=aiMove;aiMove=function(g){
+  const d=MAXD,t=AI_BUDGET;
+  if(bot==='martin'){MAXD=1;}
+  if(bot==='magnus'){MAXD=6;AI_BUDGET=2500;deep=true;}
+  /* Martin does not shop, so he starts with no spell money */
+  const money=pts.b;if(bot==='martin')pts.b=0;
+  try{ai(g);}finally{MAXD=d;AI_BUDGET=t;deep=false;if(bot==='martin')pts.b=money;}
+};
+
+/* daily puzzles: [row, column, colour, piece] */
+const PUZZLES=[
+ {name:'Open the line',goal:'Capture the black king this turn.',p:[[0,7,'b','k'],[1,6,'b','g'],[1,8,'b','g'],[6,7,'w','r'],[3,7,'w','n']]},
+ {name:'Artillery',goal:'A pawn is in the way. Capture the king this turn.',p:[[0,7,'b','k'],[2,7,'b','pawn'],[6,3,'w','t'],[6,7,'w','r']]},
+ {name:'Double strike',goal:'Capture both the king and the prince this turn.',p:[[1,3,'b','k'],[2,12,'b','p'],[4,5,'w','z'],[5,12,'w','x']]},
+ {name:'Sniper support',goal:'Clear the diagonal and take the king.',p:[[0,4,'b','k'],[2,6,'b','pawn'],[5,6,'w','a'],[5,9,'w','b']]},
+ {name:'Copycat',goal:'Black just moved a knight. Capture the king and the prince.',lt:'n',p:[[1,4,'b','k'],[1,11,'b','p'],[3,5,'w','j'],[3,9,'w','e']]},
+ {name:'Hop to it',goal:'Capture both royals. The rogue can jump in a chain.',p:[[2,7,'b','k'],[4,5,'b','pawn'],[0,2,'b','p'],[5,4,'w','o'],[6,2,'w','r']]}];
+function load(){
+  const s=takeSnap();
+  s.g=Array.from({length:R},()=>Array(N).fill(null));
+  for(const[r,c,color,type]of[...puzzle.p,[14,6,'w','k'],[14,9,'w','p']])s.g[r][c]={color,type,moved:true};
+  Object.assign(s,{turn:'w',mLeft:2,u:-1,mv:-1,lastMove:null,lt:{w:null,b:puzzle.lt||null},mc:{w:3,b:0},bc:[],bu:false,td:0,fz:{},pts:{w:0,b:0},dead:{w:[],b:[]},winner:null,draw:false,hist:[],chest:null,warn:{w:null,b:null}});
+  snaps.length=0;applySnap(s);
+  note((puzzle.level?'Level '+puzzle.level+' · ':'')+puzzle.name+': '+puzzle.goal);
+}
+const save=saveGame;saveGame=function(){if(!puzzle)save();};
+const fin=finishTurn;finishTurn=function(){
+  fin();
+  if(puzzle&&!winner&&turn==='b'){const p=puzzle;note('Not quite. Try again!');const g=gen;setTimeout(()=>{if(puzzle===p&&gen===g)load();},900);}
+};
+const show=()=>{title.hidden=true;game.hidden=false;};
+$('dailyBtn').onclick=()=>{
+  const i=(+store.get('chess2-puzzle')||0)%PUZZLES.length;store.set('chess2-puzzle',(i+1)%PUZZLES.length);
+  kept=store.get(SAVEKEY);wasAI=vsAI;puzzle=PUZZLES[i];vsAI=false;botBar.hidden=true;show();load();
+};
+$('restartBtn').addEventListener('click',()=>{if(puzzle)kept=store.get(SAVEKEY);},true);
+$('restartBtn').addEventListener('click',()=>{if(puzzle){if(kept)store.set(SAVEKEY,kept);load();refreshCont();}});
+function leavePuzzle(){
+  if(!puzzle)return;puzzle=null;vsAI=wasAI;botBar.hidden=!vsAI;
+  const k=kept;$('restartBtn').click();if(k)store.set(SAVEKEY,k);refreshCont();
+}
+$('menuBtn').addEventListener('click',leavePuzzle);
+
+/* opponent picker on Play */
+document.body.insertAdjacentHTML('beforeend','<div class="promo" id="botModal" hidden><div class="box sbox" role="dialog" aria-label="Choose your opponent"><h2>Choose your opponent</h2>'+
+ Object.entries(BOTS).map(([id,b])=>'<button class="btn back" data-bot="'+id+'">'+b.name+'<br><small style="font:.75rem system-ui">'+b.tag+'</small></button>').join('')+
+ '<button class="btn back" data-bot="two">2 players</button><button class="btn back" data-bot="">Cancel</button></div></div>');
+$('playBtn').addEventListener('click',e=>{e.stopImmediatePropagation();$('botModal').hidden=false;},true);
+$('botModal').addEventListener('click',e=>{
+  const b=e.target.closest('[data-bot]');if(!b)return;
+  $('botModal').hidden=true;const id=b.dataset.bot;if(!id)return;
+  const two=id==='two',same=two?!vsAI:vsAI&&id===bot;
+  if(!two)setBot(id);
+  if(two===vsAI)$('modeBtn').click();else if(!same)$('restartBtn').click();
+  if(!two&&!same)say('start');
+  show();render();
+});
+
+const take=takeSnap;takeSnap=function(){const s=take();s.bot=bot;return s;};
+const apply=applySnap;applySnap=function(s){if(BOTS[s.bot]&&s.bot!==bot)setBot(s.bot);apply(s);};
+const nameOf=window.nameOf;window.nameOf=c=>vsAI&&c==='b'?nm():nameOf(c);
+let shown='';
+const before=render;render=function(){
+  before();
+  if(thinking)turnEl.textContent=nm()+' is thinking…';
+  const p=sel&&grid[sel[0]][sel[1]],key=p?sel.join():'';
+  if(key!==shown){shown=key;if(p&&vsAI&&bot==='martin'){const g=GMAP[p.type];sayEl.textContent='That’s your '+g[1].toLowerCase()+', eh. '+g[2];hold=performance.now()+6000;}}
+};
+/* puzzle levels, easiest first; solving one unlocks the next */
+const LEVELS=[0,2,1,3,4,5].map((i,n)=>({...PUZZLES[i],level:n+1}));
+const solved=()=>(store.get('chess2-solved')||'').split('|');
+document.body.insertAdjacentHTML('beforeend','<div class="promo" id="lvModal" hidden><div class="box sbox" role="dialog" aria-label="Puzzle levels"><h2>Puzzle levels</h2><div id="lvList"></div><button class="btn back" id="lvClose">Close</button></div></div>');
+$('levelsBtn').onclick=()=>{
+  const done=solved();
+  $('lvList').innerHTML=LEVELS.map((p,i)=>{
+    const open=!i||done.includes(LEVELS[i-1].name)||done.includes(p.name);
+    return '<button class="btn back" data-lv="'+i+'"'+(open?'':' disabled style="opacity:.45"')+'>'+p.level+'. '+(open?p.name:'Locked')+(done.includes(p.name)?' ✓':'')+'</button>';
+  }).join('');
+  $('lvModal').hidden=false;
+};
+$('lvClose').onclick=()=>{$('lvModal').hidden=true;};
+$('lvList').onclick=e=>{
+  const b=e.target.closest('[data-lv]');if(!b||b.disabled)return;
+  $('lvModal').hidden=true;kept=store.get(SAVEKEY);wasAI=vsAI;puzzle=LEVELS[+b.dataset.lv];vsAI=false;botBar.hidden=true;show();load();
+};
+const next=()=>puzzle&&puzzle.level&&winner==='w'?LEVELS[puzzle.level]:null;
+const ended=showEnd;showEnd=function(){ended();$('endAgain').textContent=next()?'Next level':'Play again';};
+$('endAgain').addEventListener('click',()=>{const n=next();if(n)puzzle=n;},true);
+
+/* levels: every 100 XP is one level */
+const XPWIN={martin:30,mittens:60,magnus:100};
+let paid=false;
+function gain(n){
+  const old=+store.get('chess2-xp')||0,now=old+n,up=Math.floor(now/100)>Math.floor(old/100);
+  store.set('chess2-xp',now);
+  setTimeout(()=>note((up?'Level up! You are level '+(Math.floor(now/100)+1)+'. ':'')+'+'+n+' XP'),1400);
+}
+const drawn=render;render=function(){
+  drawn();
+  if(puzzle){
+    const done=(store.get('chess2-solved')||'').split('|');
+    if(winner==='w'&&!done.includes(puzzle.name)){store.set('chess2-solved',[...done,puzzle.name].join('|'));gain(40);}
+  }else if(!paid&&vsAI&&(winner||draw)){paid=true;gain(draw?20:winner==='w'?XPWIN[bot]:10);}
+};
+$('restartBtn').addEventListener('click',()=>{paid=false;});
+setBot(bot);
+})();
+</script>
+<style>
+#title{height:100%;min-height:0;overflow-y:auto;justify-content:safe center;gap:1.8rem}
+#title>*{flex-shrink:0}
+#title .menu{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+#title .menu .btn{width:100%;font-size:clamp(.65rem,2.4vw,.9rem)}
+#title .menu .play{grid-column:1/-1}
+#title .menu .play{font-size:clamp(1.3rem,5vw,2rem)}
+#dailyBtn,#levelsBtn{order:1}#onBtn,#contBtn{order:3}#guideBtn,#setBtn{order:4}
+#title .menu .play{order:0;padding:1.3rem 1rem}
+#title .menu .btn:not(.play){align-self:stretch;min-height:3.4rem;padding:.6rem .5rem;line-height:1.4}
+#contBtn{grid-column:auto}
+#onBtn:has(+#contBtn[hidden]){grid-column:1/-1}
+#title .logo{font-size:clamp(2.4rem,11vw,6rem)}
+#corner{position:fixed;left:.7rem;top:calc(.7rem + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:.7rem;background:#000b;border:3px solid #000;box-shadow:inset 3px 3px 0 #555,inset -3px -3px 0 #222;padding:.6rem .8rem;color:var(--text);cursor:pointer;text-align:left;font:.8rem/1.5 system-ui,sans-serif;z-index:2}
+#corner .avatar{width:40px;height:40px;display:block}
+#corner b{display:block;color:var(--splash)}
+#corner:hover,#corner:focus-visible{outline:3px solid #fff}
+@media (max-width:800px){#corner{position:static}}
+#parade{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#parade i{position:absolute;left:0;top:0;width:64px;height:64px;opacity:.4;transition:transform 1.1s ease-in-out}
+#parade svg{width:100%;height:100%}
+</style>
+<script>
+/* title screen: splash lines, profile corner with record, pieces moving in the background */
+(()=>{
+const $=id=>document.getElementById(id);
+const LINES=['It’s about time!','Now with 100% more zebra!','Mind the arrows!','The river is not for swimming!','Sorry, eh!','Two moves. Twice the panic!','Your prince is in another square!','Catapults sold separately!','The cat is watching!','Diplomatic immunity!','Bridges may drop without warning!','Never trust a jester!','Dragons: handle with care!'];
+const splash=title.querySelector('.splash');let last=-1;
+const newLine=()=>{let i;do{i=Math.floor(Math.random()*LINES.length);}while(i===last);last=i;splash.textContent=LINES[i];};
+
+const rec={w:0,l:0,d:0};
+try{Object.assign(rec,JSON.parse(localStorage.getItem('chess2-record')));}catch(e){}
+const corner=document.createElement('button');corner.id='corner';corner.setAttribute('aria-label','Edit profile');
+title.prepend(corner);
+function card(){
+  const me=window.prof();
+  let xp=0;try{xp=+localStorage.getItem('chess2-xp')||0;}catch(e){}
+  corner.innerHTML=svg(me.icon)+'<span><b></b>Level '+(Math.floor(xp/100)+1)+' \u00b7 '+(xp%100)+'/100 XP<span style="display:block;height:6px;background:#333;margin:2px 0"><span style="display:block;height:100%;background:#7ddc6f;width:'+(xp%100)+'%"></span></span>Wins '+(+rec.w)+' · Losses '+(+rec.l)+' · Draws '+(+rec.d)+'</span>';
+  corner.querySelector('b').textContent=me.nick;
+}
+corner.onclick=()=>{$('persModal').hidden=false;};
+window.refreshCard=card;
+for(const ev of['click','change'])$('persModal').addEventListener(ev,()=>setTimeout(card,0));
+
+/* count each finished game against a bot once */
+let counted=false;
+const before=render;render=function(){
+  before();
+  if(!counted&&vsAI&&(winner||draw)){
+    counted=true;rec[draw?'d':winner==='w'?'w':'l']++;
+    try{localStorage.setItem('chess2-record',JSON.stringify(rec));}catch(e){}
+    card();
+  }
+};
+$('restartBtn').addEventListener('click',()=>{counted=false;});
+
+const layer=document.createElement('div');layer.id='parade';layer.setAttribute('aria-hidden','true');title.appendChild(layer);
+const both=a=>a.flatMap(([x,y])=>[[x,y],[-x,y],[x,-y],[-x,-y]]);
+const MOVES={z:both([[3,2],[2,3]]),n:both([[2,1],[1,2]]),u:both([[2,1],[1,2],[3,3]]),d:both([[3,0],[0,3],[3,3]]),b:both([[2,2],[3,3]]),r:both([[3,0],[0,3]]),x:[[0,-3],[0,1],[1,0],[-1,0]],o:both([[1,1]])};
+const S=64,cols=()=>Math.max(4,Math.floor(innerWidth/S)),rows=()=>Math.max(4,Math.floor(innerHeight/S));
+const rnd=n=>Math.floor(Math.random()*n);
+const place=p=>{p.el.style.transform='translate('+p.x*S+'px,'+p.y*S+'px)';};
+const army=Object.keys(MOVES).map((type,i)=>{
+  const el=document.createElement('i');layer.appendChild(el);
+  const c=cols(),side=i%2?c-1-rnd(Math.ceil(c/4)):rnd(Math.ceil(c/4));
+  return{type,color:i%2?'b':'w',el,x:side,y:rnd(rows())};
+});
+const dress=()=>army.forEach(p=>{p.el.innerHTML=pieceSvg(p.color,p.type);place(p);});
+setInterval(()=>{
+  if(title.hidden||document.hidden||!CFG.anim)return;
+  const p=army[rnd(army.length)];
+  const ok=MOVES[p.type].map(([x,y])=>[p.x+x,p.y+y]).filter(([x,y])=>x>=0&&y>=0&&x<cols()&&y<rows());
+  if(!ok.length){p.y=rows()-1;p.x=rnd(cols());}else[p.x,p.y]=ok[rnd(ok.length)];
+  place(p);
+  if('znudx'.includes(p.type))p.el.firstChild.animate([{transform:'scale(1)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:1100});
+},700);
+
+new MutationObserver(()=>{if(!title.hidden){newLine();card();dress();}}).observe(title,{attributes:true,attributeFilter:['hidden']});
+newLine();card();dress();
+})();
+</script>
+<script>
+/* cat skin: the classic pieces with cat ears and whiskers */
+function catSvg(col,type){
+  const fill=pieceFill(col,type),line=col==='w'?'#222':'#ddd';
+  const ears=`<g stroke="${line}" stroke-width=".3" stroke-linejoin="round"><path d="M1.2 2.2L1 -.6L3.3 1.1H4.7L7 -.6L6.8 2.2L5.6 1.8H2.4Z" fill="${fill}"/><path d="M1.6 1.2L1.5 .2L2.4 .9ZM6.4 1.2L6.5 .2L5.6 .9Z" fill="#f48fb1" stroke="none"/></g>`;
+  const w='M3 4.3L.2 3.7M3 4.7L.1 4.8M3 5.1L.4 5.9M5 4.3L7.8 3.7M5 4.7L7.9 4.8M5 5.1L7.6 5.9';
+  return `<svg viewBox="-.3 -.9 8.6 8.6" aria-hidden="true">${ears}<path transform="${TF[type]||''}" d="${PATHS[type]||PAWN}" fill="${fill}" stroke="${line}" stroke-width=".3" stroke-linejoin="round"/>${EXTRA[type]?EXTRA[type](col):''}<path d="${w}" stroke="${col==='w'?'#fff':'#000'}" stroke-width=".36" stroke-linecap="round" fill="none"/><path d="${w}" stroke="${col==='w'?'#222':'#eee'}" stroke-width=".16" stroke-linecap="round" fill="none"/></svg>`;
+}
+(()=>{
+const $=id=>document.getElementById(id);
+let unlocked=false;try{unlocked=localStorage.getItem('chess2-cats')==='1';}catch(e){}
+const opt=document.createElement('option');opt.value='cat';$('sSkin').appendChild(opt);
+const label=()=>{opt.disabled=!unlocked;opt.textContent=unlocked?'Cats':'Locked: beat Mittens on Hard';};
+label();if(CFG.skin==='cat')$('sSkin').value='cat';
+window.unlockCats=()=>{unlocked=true;try{localStorage.setItem('chess2-cats','1');}catch(e){}label();};
+
+/* lowering the strength at any point in a game rules that game out */
+let eased=false;
+const take=takeSnap;takeSnap=function(){const s=take();s.eased=eased;return s;};
+const apply=applySnap;applySnap=function(s){eased=eased||!!s.eased;apply(s);};
+$('restartBtn').addEventListener('click',()=>{eased=false;});
+
+function fx(r,c,text,size,delay){
+  const e=cr(r,c);if(!e.w)return;
+  const d=mkfx('',e.x,e.y,e.w);d.textContent=text;d.style.cssText+=';font-size:'+e.w*size+'px;line-height:'+e.w+'px;text-align:center';
+  fade(d,[{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'scale(1)',offset:.3},{opacity:0,transform:'translateY(-'+e.w*.5+'px)'}],{duration:900,delay,fill:'both'});
+}
+let was='',lost=0;
+const before=render;render=function(){
+  before();
+  if(vsAI&&!winner&&!draw&&CFG.level<4)eased=true;
+  if(!unlocked&&vsAI&&winner==='w'&&!eased&&CFG.level===4&&take().bot==='mittens'){
+    unlocked=true;try{localStorage.setItem('chess2-cats','1');}catch(e){}
+    label();setTimeout(()=>note('Cat skins unlocked! Find them in Personalization.'),1200);
+  }
+  const k=lastMove?lastMove.join():'',n=dead.w.length+dead.b.length;
+  if(k&&k!==was&&SKIN==='cat'&&CFG.anim&&!game.hidden){
+    const[r,c,tr,tc]=lastMove;
+    for(let i=0;i<4;i++)fx(Math.round(r+(tr-r)*i/4),Math.round(c+(tc-c)*i/4),'\uD83D\uDC3E',.5,i*90);
+    if(n>lost)fx(tr,tc,'\uD83D\uDE3C',1.2,200);
+  }
+  was=k;lost=n;
+};
+})();
+</script>
+<script>
+/* debug code: type CATNIP on the title screen, or tap the logo 5 times and enter it. Lasts until the page is reloaded. */
+(()=>{
+const $=id=>document.getElementById(id),CODE='catnip';
+const opt=$('sSkin').querySelector('option[value=cat]');
+const pick=v=>{$('sSkin').value=v;$('sSkin').dispatchEvent(new Event('change'));};
+/* a cat skin tried in debug mode does not stay on after a reload */
+if(opt.disabled&&CFG.skin==='cat')pick('classic');
+function debug(){
+  opt.disabled=false;opt.textContent='Cats (debug)';
+  $('codeModal').hidden=true;pick('cat');refreshSkinUI();$('persModal').hidden=false;
+  note('Debug mode on: cat skins unlocked');
+}
+document.body.insertAdjacentHTML('beforeend','<div class="promo" id="codeModal" hidden><div class="box sbox" role="dialog" aria-label="Cheat code"><h2>Enter code</h2><div class="srow"><input id="codeIn" autocomplete="off" autocapitalize="off" aria-label="Cheat code" style="width:100%;height:auto;padding:.5rem"></div><button class="btn back" id="codeOk">OK</button><button class="btn back" id="codeNo">Cancel</button></div></div>');
+const submit=()=>{if($('codeIn').value.trim().toLowerCase()===CODE)debug();else note('Wrong code');};
+$('codeOk').onclick=submit;$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')submit();});
+$('codeNo').onclick=()=>{$('codeModal').hidden=true;};
+let taps=0,timer,typed='';
+title.querySelector('.logo').addEventListener('click',()=>{
+  clearTimeout(timer);timer=setTimeout(()=>taps=0,1500);
+  if(++taps>=5){taps=0;$('codeIn').value='';$('codeModal').hidden=false;$('codeIn').focus();}
+});
+addEventListener('keydown',e=>{
+  if(title.hidden||e.key.length!==1||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
+  typed=(typed+e.key.toLowerCase()).slice(-CODE.length);
+  if(typed===CODE){typed='';debug();}
+});
+})();
+</script>
+<script>
+/* neon skin: dark pieces with glowing outlines */
+function neonSvg(col,type){
+  const c=col==='w'?'#3df5ff':'#ff3fb4',d=PATHS[type]||PAWN,tf=TF[type]||'';
+  return `<svg viewBox="-.4 -.4 8.8 8.8" aria-hidden="true"><g transform="${tf}" stroke-linejoin="round"><path d="${d}" fill="none" stroke="${c}" stroke-width="1" opacity=".35"/><path d="${d}" fill="#10121f" stroke="${c}" stroke-width=".4"/></g>${type==='h'?`<path d="${RIDER}" fill="#10121f" stroke="${c}" stroke-width=".35"/>`:''}</svg>`;
+}
+/* reward codes, entered in Settings; each works once on this device */
+(()=>{
+const $=id=>document.getElementById(id),get=k=>{try{return localStorage.getItem(k);}catch(e){return null;}},set=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
+const opt=document.createElement('option');opt.value='neon';$('sSkin').appendChild(opt);
+const unlockNeon=()=>{opt.disabled=false;opt.textContent='Neon';};
+if(get('chess2-neon')==='1')unlockNeon();else{opt.disabled=true;opt.textContent='Locked: needs a code';}
+if(CFG.skin==='neon'){if(opt.disabled){CFG.skin='classic';saveCfg();applyCfg();render();}$('sSkin').value=CFG.skin;}
+const addXp=n=>{set('chess2-xp',(+get('chess2-xp')||0)+n);window.refreshCard();return '+'+n+' XP!';};
+const CODES={
+  ZEBRA:()=>addXp(100),
+  RIVER:()=>addXp(50),
+  PURRFECT:()=>{window.unlockCats();return 'Cat skins unlocked!';},
+  GLOW:()=>{set('chess2-neon','1');unlockNeon();return 'Neon skins unlocked!';}
+};
+const row=document.createElement('div');row.className='srow';
+row.innerHTML='<label for="rCode">Reward code</label><span><input id="rCode" maxlength="16" autocomplete="off" style="width:8rem;height:auto;padding:.3rem;text-transform:uppercase"> <button type="button" id="rGo" style="padding:.3rem .6rem">Redeem</button></span>';
+const msg=document.createElement('p');msg.className='endtxt';msg.setAttribute('role','status');
+$('setPers').before(row,msg);
+function redeem(){
+  const code=$('rCode').value.trim().toUpperCase(),used=(get('chess2-codes')||'').split('|');
+  if(!Object.hasOwn(CODES,code))msg.textContent='That code doesn’t work.';
+  else if(used.includes(code))msg.textContent='You already used that code.';
+  else{msg.textContent=CODES[code]();set('chess2-codes',[...used,code].join('|'));$('rCode').value='';}
+}
+$('rGo').onclick=redeem;$('rCode').addEventListener('keydown',e=>{if(e.key==='Enter')redeem();});
 })();
 </script>
 </body>
